@@ -1,11 +1,10 @@
-import conf from "../conf.js";
+import conf from "../conf/conf.js";
 import { Client, ID, Databases, Storage, Query } from "appwrite";
 
 export class Service {
   client = new Client();
   databases;
   bucket;
-  query;
 
   constructor() {
     this.client
@@ -20,6 +19,7 @@ export class Service {
       return await this.databases.createDocument(
         conf.appwriteDatabaseId,
         conf.appwriteCollectionId,
+        slug,
         {
           title,
           content,
@@ -54,8 +54,8 @@ export class Service {
   async deletePost(slug) {
     try {
        await this.databases.deleteDocument(
-        conf.appwrite.DatabaseId,
-        conf.appwrite.CollectionId,
+        conf.appwriteDatabaseId,
+        conf.appwriteCollectionId,
         slug,
       );
     } catch (err) {
@@ -67,7 +67,7 @@ export class Service {
     try {
       return await this.databases.getDocument(
         conf.appwriteDatabaseId,
-        conf.appwrite.Collection.Id,
+        conf.appwriteCollectionId,
         slug,
       );
     } catch (err) {
@@ -77,58 +77,54 @@ export class Service {
 
   async getPosts(query = [Query.equal("status", true)]) {
     try {
-      return await this.listDocuments(
-        conf.appwrite.DatabaseId,
-        conf.appwrite.CollectionId,
+      return await this.databases.listDocuments(
+        conf.appwriteDatabaseId,
+        conf.appwriteCollectionId,
         query,
-        query.limit(100), //100 -> pagination
-        query.offset(0), //0 -> result offsetlt
+        // query.limit(100), 100 -> pagination
+        // query.offset(0),  0 -> result offsetlt
       );
     } catch (err) {
       console.log("Appwrite sevice :: getPosts :: err", err);
     }
   }
 
-// File upload service
+  // File upload service
 
-async uploadFile(file){
-    // this fnc return a file id 
-    try{
-        return await this.bucket.createFile(
-            conf.appwrite.BucketId
-            ID.unique(),
-            file,
-        )
-    }catch(err){
-        console.log("Appwrite uploadFile :: err" ,err);
+  async uploadFile(file) {
+    // this fnc returns a file id
+    try {
+      return await this.bucket.createFile(
+        conf.appwriteBucketId,
+        ID.unique(),
+        file,
+      );
+    } catch (err) {
+      console.log("Appwrite service :: uploadFile :: err", err);
     }
-}
-async deleteFile(fileId){
-    try{
-         await this.bucket.deleteFile(
-            conf.appwrite.BucketId,
-             fileId
-        )
-        return true;
+  }
 
-    }catch(err){
-        console.log("Appwrite service :: deleteFile :: err" ,err);
-        return false;
+  async deleteFile(fileId) {
+    try {
+      await this.bucket.deleteFile(
+        conf.appwriteBucketId,
+        fileId,
+      );
+      return true;
+    } catch (err) {
+      console.log("Appwrite service :: deleteFile :: err", err);
+      return false;
     }
-}
+  }
 
-async filePreview(fileId){
-    try{
-        return await this.bucket.getFilePreview(
-            conf.appwrite.BucketId,
-            fileId
-        )
-    }catch(err){
-        console.log("Appwrite service :: filePreview :: err ", err);
-        return false;
-    }
+  filePreview(fileId) {
+    // getFilePreview returns a URL, not a Promise — no async/await needed
+    return this.bucket.getFilePreview(
+      conf.appwriteBucketId,
+      fileId,
+    );
+  }
 
-}
 
 }
 

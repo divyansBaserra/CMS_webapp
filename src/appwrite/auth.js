@@ -13,7 +13,7 @@ export class AuthServices{
 
     async createAccount({email,password,name}){
         try{    
-            const userAccount = await this.account.create({ID.unique(),email,password,name});
+            const userAccount = await this.account.create(ID.unique(), email, password, name);
             if(userAccount){
                 // then login
                 return await this.login({email,password});
@@ -28,12 +28,11 @@ export class AuthServices{
 
     async login({email,password}){
         try{
-            return await this.account.createEmailPasswordSession({email,password});
+            return await this.account.createEmailPasswordSession(email, password);
 
         }catch(err){
             throw err;
         }
-        return null;
     }
 
     async getCurrentUser(){

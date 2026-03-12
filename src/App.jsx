@@ -1,24 +1,40 @@
-import Rect ,{useState,useEffect} from 'react';
+import Rect, { useState, useEffect } from 'react';
 import authServices from './appwrite/auth.js';
-import useDispatch from 'react-redux';
-import {header,footer} from './components/index.js';
+import {useDispatch} from 'react-redux';  
+import { Header, Footer } from './components';
+import { Outlet } from 'react-router-dom';
+import { login, logout } from './storage/authSlice.js'
 
-import './App.css'
+
 
 function App() {
-  const[loading, setLoading] = useState(true);
-  
+  const [loading, setLoading] = useState(true);
+  const dispatch = useDispatch();
 
- return !loading ? (<div className='min-h-screen flex flex-wrap content-between bg-grey-400'>
-  <div className='w-full block'>
-    <header/>
-    <main>
-      {/* <Outlet /> */}
-    </main>
-    <footer/>
-  </div>
- </div>) : (<div>LOADING....</div>)
-} 
+  useEffect(() => {
+    authServices.getCurrentUser()  // current user kon hai
+      .then((user) => {
+        if (user) {
+          dispatch(login({ user }));
+        }
+        else {
+          dispatch(logout());
+        }
+      })
+      .finally(() => setLoading(false));
+  }, [])
+
+
+  return !loading ? (<div className='min-h-screen flex flex-wrap content-between bg-grey-400'>
+    <div className='w-full block'>
+      <Header />
+      <main>
+        {/* <Outlet /> */}
+      </main>
+      <Footer />
+    </div>
+  </div>) : (<div>LOADING....</div>)
+}
 
 export default App
 
