@@ -1,1 +1,1 @@
-An megga_blog web app
+An megga blog web app
