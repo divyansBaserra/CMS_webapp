@@ -1,88 +1,135 @@
-import React, {useState} from 'react'
-import authService from '../appwrite/auth'
-import {Link ,useNavigate} from 'react-router-dom'
-import {login} from '../store/authSlice'
-import {Button, Input, Logo} from './index.js'
-import {useDispatch} from 'react-redux'
-import {useForm} from 'react-hook-form'
+import React, { useState } from 'react';
+import authService from '../appwrite/auth';
+import { Link, useNavigate } from 'react-router-dom';
+import { login } from '../store/authSlice';
+import { Button, Input, Logo } from './index.js';
+import { useDispatch } from 'react-redux';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { signupSchema } from '../schemas/formSchemas';
+import { useBackendStatus } from '../context/BackendStatusContext';
+import { useToast } from '../context/ToastContext';
 
 function Signup() {
-    const navigate = useNavigate()
-    const [error, setError] = useState("")
-    const dispatch = useDispatch()
-    const {register, handleSubmit} = useForm()
+  const navigate = useNavigate();
+  const [serverError, setServerError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const dispatch = useDispatch();
+  const toast = useToast();
+  const { enterDemoMode } = useBackendStatus();
 
-    const create = async(data) => {
-        setError("")
-        try {
-            const userData = await authService.createAccount(data)
-            if (userData) {
-                const userData = await authService.getCurrentUser()
-                if(userData) dispatch(login(userData));
-                navigate("/")
-            }
-        } catch (error) {
-            setError(error.message)
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(signupSchema),
+    mode: 'onTouched',
+  });
+
+  const create = async (data) => {
+    setServerError('');
+    setLoading(true);
+    try {
+      const userAccount = await authService.createAccount(data);
+      if (userAccount) {
+        const userData = await authService.getCurrentUser();
+        if (userData) {
+          dispatch(login({ userData }));
         }
+        toast.success('Account created successfully. Welcome to your workspace.', 'Registration Complete');
+        navigate('/');
+      }
+    } catch (err) {
+      const msg = err.message || 'Failed to create account. Please check your information.';
+      setServerError(msg);
+      toast.error(msg, 'Registration Failed');
+    } finally {
+      setLoading(false);
     }
+  };
+
+  const handleDemoClick = () => {
+    enterDemoMode();
+    toast.info('Entered Guest Demo Mode with local sample publications.', 'Demo Workspace');
+    navigate('/all-posts');
+  };
 
   return (
-    <div className="flex items-center justify-center">
-            <div className={`mx-auto w-full max-w-lg bg-gray-100 rounded-xl p-10 border border-black/10`}>
-            <div className="mb-2 flex justify-center">
-                    <span className="inline-block w-full max-w-[100px]">
-                        <Logo width="100%" />
-                    </span>
-                </div>
-                <h2 className="text-center text-2xl font-bold leading-tight">Sign up to create account</h2>
-                <p className="mt-2 text-center text-base text-black/60">
-                    Already have an account?&nbsp;
-                    <Link
-                        to="/login"
-                        className="font-medium text-primary transition-all duration-200 hover:underline"
-                    >
-                        Sign In
-                    </Link>
-                </p>
-                {error && <p className="text-red-600 mt-8 text-center">{error}</p>}
+    <div className="flex items-start justify-center w-full pt-24 pb-20 sm:pt-28 sm:pb-24 px-4 flex-1">
+      <div className="w-full max-w-md bg-white dark:bg-[#161618] rounded-[22px] p-8 sm:p-10 border border-black/[0.08] dark:border-white/[0.12] shadow-none text-center transition-colors">
+        {/* Brand Logo Header */}
+        <div className="mb-5 flex justify-center">
+          <Logo size="md" />
+        </div>
 
-                <form onSubmit={handleSubmit(create)}>
-                    <div className='space-y-5'>
-                        <Input
-                        label="Full Name: "
-                        placeholder="Enter your full name"
-                        {...register("name", {
-                            required: true,
-                        })}
-                        />
-                        <Input
-                        label="Email: "
-                        placeholder="Enter your email"
-                        type="email"
-                        {...register("email", {
-                            required: true,
-                            validate: {
-                                matchPatern: (value) => /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/.test(value) ||
-                                "Email address must be a valid address",
-                            }
-                        })}
-                        />
-                        <Input
-                        label="Password: "
-                        type="password"
-                        placeholder="Enter your password"
-                        {...register("password", {
-                            required: true,
-                        })}
-                        />
-                        <Button type="submit" className="w-full">
-                            Create Account
-                        </Button>
-                    </div>
-                </form>
-            </div>
+        <h2 className="text-2xl sm:text-3xl font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.02em]">
+          Create your account
+        </h2>
+        <p className="mt-2 text-[15px] text-[#6e6e73] dark:text-[#a1a1a6] font-normal tracking-[-0.012em]">
+          Already have an account?&nbsp;
+          <Link
+            to="/login"
+            className="font-medium text-[#0066cc] dark:text-[#2997ff] hover:underline transition-colors"
+          >
+            Sign in
+          </Link>
+        </p>
+
+        {serverError && (
+          <p className="mt-4 text-xs sm:text-[13px] text-[#ff3b30] dark:text-[#ff453a] font-normal tracking-[-0.01em]">
+            {serverError}
+          </p>
+        )}
+
+        <form onSubmit={handleSubmit(create)} noValidate className="mt-6 text-left space-y-4">
+          <Input
+            label="Full name"
+            placeholder="Alex Morgan"
+            error={errors.name?.message}
+            {...register('name')}
+          />
+
+          <Input
+            label="Email address"
+            placeholder="you@domain.com"
+            type="email"
+            error={errors.email?.message}
+            {...register('email')}
+          />
+
+          <Input
+            label="Password"
+            type="password"
+            placeholder="At least 8 chars, 1 letter, 1 number"
+            error={errors.password?.message}
+            {...register('password')}
+          />
+
+          <div className="pt-2">
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 text-center text-[15px] font-semibold"
+            >
+              {loading ? 'Creating account...' : 'Create Account'}
+            </Button>
+          </div>
+        </form>
+
+        <div className="mt-6 pt-5 border-t border-black/[0.06] dark:border-white/[0.08] text-center">
+          <button
+            type="button"
+            onClick={handleDemoClick}
+            className="text-xs text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#0066cc] dark:hover:text-[#2997ff] transition-colors cursor-pointer"
+          >
+            Looking to explore without signing up?{' '}
+            <span className="font-semibold underline">Enter Guest Demo Mode</span>
+          </button>
+        </div>
+      </div>
     </div>
-  )
+  );
 }
 
-export default Signup
+export default Signup;

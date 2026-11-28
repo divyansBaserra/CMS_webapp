@@ -1,1 +1,81 @@
 @import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  letter-spacing: -0.018em;
+  color-scheme: light dark;
+
+  --color-primary: #0066cc;
+  --color-primary-focus: #0071e3;
+  --color-primary-on-dark: #2997ff;
+
+  --surface-canvas-light: #ffffff;
+  --surface-parchment-light: #f5f5f7;
+  --surface-card-light: #ffffff;
+  --ink-primary-light: #1d1d1f;
+  --ink-muted-light: #6e6e73;
+  --border-hairline-light: rgba(0, 0, 0, 0.08);
+
+  --surface-canvas-dark: #000000;
+  --surface-tile-dark: #161618;
+  --surface-tile-dark-2: #1d1d1f;
+  --ink-primary-dark: #f5f5f7;
+  --ink-muted-dark: #a1a1a6;
+  --border-hairline-dark: rgba(255, 255, 255, 0.12);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--surface-canvas-light);
+  color: var(--ink-primary-light);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+html.dark body {
+  background-color: var(--surface-canvas-dark);
+  color: var(--ink-primary-dark);
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+@keyframes progressGlide {
+  0% {
+    transform: translateX(-100%);
+    width: 35%;
+  }
+  50% {
+    transform: translateX(80%);
+    width: 65%;
+  }
+  100% {
+    transform: translateX(250%);
+    width: 35%;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-progressGlide {
+  animation: progressGlide 1.7s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
