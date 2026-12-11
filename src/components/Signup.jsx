@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import authService from '../appwrite/auth';
 import { Link, useNavigate } from 'react-router-dom';
 import { login } from '../store/authSlice';
@@ -9,11 +9,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { signupSchema } from '../schemas/formSchemas';
 import { useBackendStatus } from '../context/BackendStatusContext';
 import { useToast } from '../context/ToastContext';
+import { formatRequestError } from '../utils/requestGuard';
+import conf from '../conf/conf';
 
 function Signup() {
   const navigate = useNavigate();
   const [serverError, setServerError] = useState('');
   const [loading, setLoading] = useState(false);
+  const submittingRef = useRef(false);
   const dispatch = useDispatch();
   const toast = useToast();
   const { enterDemoMode } = useBackendStatus();
@@ -28,6 +31,14 @@ function Signup() {
   });
 
   const create = async (data) => {
+    if (submittingRef.current) return;
+    if (!conf.isConfigured) {
+      const msg = 'Appwrite is not configured in .env. Please add your project keys or continue as Guest.';
+      setServerError(msg);
+      toast.error(msg, 'Backend Not Configured');
+      return;
+    }
+    submittingRef.current = true;
     setServerError('');
     setLoading(true);
     try {
@@ -41,10 +52,11 @@ function Signup() {
         navigate('/');
       }
     } catch (err) {
-      const msg = err.message || 'Failed to create account. Please check your information.';
+      const msg = formatRequestError(err, 'Failed to create account. Please check your information.');
       setServerError(msg);
       toast.error(msg, 'Registration Failed');
     } finally {
+      submittingRef.current = false;
       setLoading(false);
     }
   };

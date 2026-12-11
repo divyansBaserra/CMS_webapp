@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import conf from '../conf/conf';
 import { useDispatch } from 'react-redux';
 import { login, logout } from '../store/authSlice';
@@ -7,6 +7,14 @@ import { login, logout } from '../store/authSlice';
 const BackendStatusContext = createContext(null);
 
 export const RESTORE_CONSOLE_URL = `https://fra.cloud.appwrite.io/console/project-${conf.appwriteProjectId}`;
+
+export const DEMO_USER = {
+  $id: 'demo-user',
+  name: 'Guest User',
+  email: 'guest@example.com',
+  role: 'editor',
+  isDemo: true,
+};
 
 export function BackendStatusProvider({ children }) {
   const [status, setStatus] = useState('checking'); // 'checking' | 'paused' | 'operational' | 'offline'
@@ -18,46 +26,70 @@ export function BackendStatusProvider({ children }) {
     );
   });
   const dispatch = useDispatch();
+  const healthRequestRef = useRef(null);
 
   const checkHealth = useCallback(async () => {
-    try {
-      const response = await fetch(`${conf.appwriteUrl}/health`, {
-        method: 'GET',
-        headers: {
-          'X-Appwrite-Project': conf.appwriteProjectId,
-        },
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (response.status === 403 && data?.type === 'project_paused') {
-        setStatus('paused');
-        setErrorMessage(data?.message || 'Project is paused due to inactivity.');
-        return 'paused';
-      }
-
-      if (response.ok) {
-        setStatus('operational');
-        setErrorMessage('');
-        return 'operational';
-      }
-
-      // Other Appwrite responses
-      if (data?.type === 'project_paused' || (data?.message && data.message.toLowerCase().includes('paused'))) {
-        setStatus('paused');
-        setErrorMessage(data.message);
-        return 'paused';
-      }
-
-      setStatus('operational');
-      return 'operational';
-    } catch (err) {
-      console.warn('BackendStatus :: checkHealth error', err);
-      // If network failed or unreachable
+    if (!conf.isConfigured) {
       setStatus('offline');
-      setErrorMessage(err?.message || 'Network connection error');
+      setErrorMessage('Appwrite environment variables are not configured.');
       return 'offline';
     }
+
+    if (healthRequestRef.current) {
+      return healthRequestRef.current;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+    const request = (async () => {
+      try {
+        const response = await fetch(`${conf.appwriteUrl}/health`, {
+          method: 'GET',
+          signal: controller.signal,
+          headers: {
+            'X-Appwrite-Project': conf.appwriteProjectId,
+          },
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (
+          response.status === 403 ||
+          data?.type === 'project_paused' ||
+          data?.type === 'general_resource_blocked' ||
+          (data?.message && data.message.toLowerCase().includes('paused'))
+        ) {
+          setStatus('paused');
+          setErrorMessage(data?.message || 'Appwrite project is paused or blocked.');
+          return 'paused';
+        }
+
+        if (response.ok) {
+          setStatus('operational');
+          setErrorMessage('');
+          return 'operational';
+        }
+
+        setStatus('operational');
+        return 'operational';
+      } catch (err) {
+        console.warn('BackendStatus :: checkHealth error', err);
+        setStatus('offline');
+        setErrorMessage(
+          err?.name === 'AbortError'
+            ? 'Health check timed out.'
+            : err?.message || 'Network connection error'
+        );
+        return 'offline';
+      } finally {
+        clearTimeout(timeoutId);
+        healthRequestRef.current = null;
+      }
+    })();
+
+    healthRequestRef.current = request;
+    return request;
   }, []);
 
   useEffect(() => {
@@ -67,17 +99,7 @@ export function BackendStatusProvider({ children }) {
   const enterDemoMode = () => {
     setIsDemoMode(true);
     localStorage.setItem('demo_mode', 'true');
-    dispatch(
-      login({
-        userData: {
-          $id: 'demo-architect',
-          name: 'Demo Lead Architect',
-          email: 'architect@editorial.io',
-          role: 'admin',
-          isDemo: true,
-        },
-      })
-    );
+    dispatch(login({ userData: DEMO_USER }));
   };
 
   const exitDemoMode = () => {

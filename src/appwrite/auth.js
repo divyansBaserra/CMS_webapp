@@ -13,6 +13,7 @@ export class AuthService {
     client = new Client();
     account;
     _lastKnownUser = null;
+    _activeUserPromise = null;
 
     constructor() {
         this.client
@@ -58,12 +59,12 @@ export class AuthService {
 
     async createAccount({ email, password, name }) {
         try {
-            const userAccount = await this.account.create(
-                ID.unique(),
+            const userAccount = await this.account.create({
+                userId: ID.unique(),
                 email,
                 password,
-                name
-            );
+                name,
+            });
             if (userAccount) {
                 return await this.login({ email, password });
             }
@@ -87,19 +88,36 @@ export class AuthService {
         }
     }
 
+    async _fetchAccount(onUnauthorized) {
+        if (this._activeUserPromise) {
+            return this._activeUserPromise;
+        }
+
+        this._activeUserPromise = (async () => {
+            try {
+                const user = await this.account.get();
+                this._lastKnownUser = user;
+                return user;
+            } catch (err) {
+                if (this.isUnauthorizedError(err)) {
+                    onUnauthorized();
+                }
+                this._lastKnownUser = null;
+                return null;
+            } finally {
+                this._activeUserPromise = null;
+            }
+        })();
+
+        return this._activeUserPromise;
+    }
+
     async getCurrentUser() {
-        try {
-            const user = await this.account.get();
-            this._lastKnownUser = user;
-            return user;
-        } catch (err) {
-            // If we previously had an active user session and now get 401, session has expired
-            if (this.isUnauthorizedError(err) && this._lastKnownUser) {
+        return this._fetchAccount(() => {
+            if (this._lastKnownUser) {
                 this.triggerSessionExpired('Session expired. Please sign in again.');
             }
-            this._lastKnownUser = null;
-            return null;
-        }
+        });
     }
 
     /**
@@ -107,17 +125,9 @@ export class AuthService {
      * Used on tab visibility / focus change or before sensitive mutations.
      */
     async validateActiveSession() {
-        try {
-            const user = await this.account.get();
-            this._lastKnownUser = user;
-            return user;
-        } catch (err) {
-            if (this.isUnauthorizedError(err)) {
-                this.triggerSessionExpired('Your session has expired due to inactivity.');
-            }
-            this._lastKnownUser = null;
-            return null;
-        }
+        return this._fetchAccount(() => {
+            this.triggerSessionExpired('Your session has expired due to inactivity.');
+        });
     }
 
     async logout() {

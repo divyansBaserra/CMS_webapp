@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { login as authLogin } from '../store/authSlice';
 import { Button, Input, Logo } from './index';
@@ -9,6 +9,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '../schemas/formSchemas';
 import { useBackendStatus } from '../context/BackendStatusContext';
 import { useToast } from '../context/ToastContext';
+import { formatRequestError } from '../utils/requestGuard';
+import conf from '../conf/conf';
 
 function Login() {
   const navigate = useNavigate();
@@ -16,6 +18,7 @@ function Login() {
   const toast = useToast();
   const [serverError, setServerError] = useState('');
   const [loading, setLoading] = useState(false);
+  const submittingRef = useRef(false);
   const { enterDemoMode } = useBackendStatus();
 
   const {
@@ -28,6 +31,14 @@ function Login() {
   });
 
   const login = async (data) => {
+    if (submittingRef.current) return;
+    if (!conf.isConfigured) {
+      const msg = 'Appwrite is not configured in .env. Please add your project keys or continue as Guest.';
+      setServerError(msg);
+      toast.error(msg, 'Backend Not Configured');
+      return;
+    }
+    submittingRef.current = true;
     setServerError('');
     setLoading(true);
     try {
@@ -41,10 +52,11 @@ function Login() {
         navigate('/');
       }
     } catch (err) {
-      const msg = err.message || 'Failed to sign in. Please verify your email and password.';
+      const msg = formatRequestError(err, 'Failed to sign in. Please verify your email and password.');
       setServerError(msg);
       toast.error(msg, 'Authentication Failed');
     } finally {
+      submittingRef.current = false;
       setLoading(false);
     }
   };
