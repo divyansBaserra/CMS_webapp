@@ -1,70 +1,138 @@
-# MegaBlog
+<p align="center">
+  <img src="./public/logo-blue.png" width="56" alt="CMS logo" />
+</p>
 
-A modern publishing platform built with React, Tailwind CSS, and Appwrite.
+<h3 align="center">CMS</h3>
+
+<p align="center">
+  Web publishing app built with React and Appwrite that keeps drafts working offline.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-18181B?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19" />
+  <img src="https://img.shields.io/badge/Redux_Toolkit-2.x-18181B?style=flat-square&logo=redux&logoColor=A855F7" alt="Redux Toolkit" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-18181B?style=flat-square&logo=tailwindcss&logoColor=38BDF8" alt="Tailwind CSS v4" />
+  <img src="https://img.shields.io/badge/Appwrite-Cloud-18181B?style=flat-square&logo=appwrite&logoColor=FD366E" alt="Appwrite" />
+  <img src="https://img.shields.io/badge/Vite-7-18181B?style=flat-square&logo=vite&logoColor=FFD62E" alt="Vite 7" />
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> &middot;
+  <a href="#architecture">Architecture</a> &middot;
+  <a href="#quick-start">Quick Start</a> &middot;
+  <a href="#deployment">Deployment</a>
+</p>
+
+---
+
+## Overview
+
+CMS is a web publishing application for writing, managing, and reading articles. It separates backend API calls, form validation, and error handling so drafting and reading stay predictable even when cloud services pause or requests fail.
+
+---
 
 ## Features
 
-- Rich text authoring with TinyMCE and HTML sanitization via DOMPurify
-- Responsive layout with dark and light mode support
-- Animation transitions built with GSAP and ScrollTrigger
-- Form validation via React Hook Form and Zod
-- Client-side error boundaries with route recovery states
-- Production edge headers and SPA rewrites for Vercel
+- **Article Authoring**: Create, edit, preview, and delete posts with TinyMCE rich text formatting and cover image uploads.
+- **Workspace Dashboard**: Search publications, filter by category or status, toggle between grid and table views, and inspect sync status.
+- **Offline & Paused Backend Fallback**: Checks Appwrite `/health` on startup and falls back to browser `localStorage` and Guest mode if the backend is unavailable.
+- **Input Validation & HTML Safety**: Validates all forms and environment config with Zod and React Hook Form, and cleans rendered HTML with DOMPurify.
+- **Session Sync & Error Recovery**: Keeps login state in Redux, re-checks active sessions on tab focus, and uses React error boundaries with a fallback view instead of crashing to a blank screen.
+
+---
+
+## Architecture
+
+```text
+Browser UI (React 19 + React Router v7)
+   ├── Forms & Validation ──▶ React Hook Form + Zod Schemas (src/schemas/)
+   ├── State & Route Guard ─▶ Redux Toolkit + AuthLayout (src/store/, src/components/)
+   ├── Rich Text Output ────▶ DOMPurify.sanitize() + html-react-parser (src/pages/Post.jsx)
+   └── Service Layer ───────▶ Appwrite Auth & Databases/Storage (src/appwrite/)
+                                 └── Fallback on failure ─▶ Browser localStorage
+```
+
+---
 
 ## Tech Stack
 
-- React 19, React Router v7
-- Redux Toolkit
-- Tailwind CSS v4
-- GSAP & ScrollTrigger
-- Appwrite Cloud
-- React Hook Form & Zod
-- Vite
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, React Router v7 |
+| State Management | Redux Toolkit |
+| Styling & Motion | Tailwind CSS v4, GSAP |
+| Rich Text & Sanitization | TinyMCE, DOMPurify, html-react-parser |
+| Backend & Storage | Appwrite Cloud (Auth, Databases, Storage) |
+| Validation | React Hook Form, Zod |
+| Tooling | Vite, ESLint |
 
-## Getting Started
+---
+
+## Project Structure
+
+```text
+src/
+├── appwrite/       # Appwrite auth, database, and storage wrappers
+├── components/     # Header, Footer, PostForm, Dashboard, ErrorPage, UI primitives
+├── conf/           # Zod-validated environment config
+├── context/        # Toast and backend health status providers
+├── hooks/          # GSAP page animations and document title hooks
+├── pages/          # Route views (Home, Post, EditPost, Support, About, Features)
+├── schemas/        # Zod schemas for login, signup, posts, and support
+└── store/          # Redux store and auth slice
+```
+
+---
+
+## Quick Start
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 18 or newer
 - npm or pnpm
-- Appwrite Cloud project
+- An Appwrite Cloud project
 
-### Setup
+### 1. Clone and install
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/divyansBaserra/mega_blog.git
-   cd mega_blog
-   ```
+```bash
+git clone https://github.com/divyansBaserra/mega_blog.git
+cd mega_blog
+npm install
+```
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+### 2. Configure environment variables
 
-3. Create a `.env` file based on `.env.sample`:
-   ```env
-   VITE_APPWRITE_URL="https://cloud.appwrite.io/v1"
-   VITE_APPWRITE_PROJECT_ID="your_project_id"
-   VITE_APPWRITE_DATABASE_ID="your_database_id"
-   VITE_APPWRITE_COLLECTION_ID="your_collection_id"
-   VITE_APPWRITE_BUCKET_ID="your_bucket_id"
-   ```
+Create a `.env` file in the project root (see `.env.sample`):
 
-4. Run development server:
-   ```bash
-   npm run dev
-   ```
+```env
+VITE_APPWRITE_URL="https://cloud.appwrite.io/v1"
+VITE_APPWRITE_PROJECT_ID="your_project_id"
+VITE_APPWRITE_DATABASE_ID="your_database_id"
+VITE_APPWRITE_COLLECTION_ID="your_collection_id"
+VITE_APPWRITE_BUCKET_ID="your_bucket_id"
+```
 
-5. Build for production:
-   ```bash
-   npm run build
-   ```
+### 3. Run locally
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:5173`.
+
+### 4. Lint and build
+
+```bash
+npm run lint
+npm run build
+```
+
+---
 
 ## Deployment
 
-Configured for deployment on Vercel. Set the five `VITE_APPWRITE_*` environment variables in your Vercel project settings.
+Pre-configured for single-page application hosting on Vercel via `vercel.json`:
 
-## License
-
-MIT
+1. Import the repository in Vercel.
+2. Add the five `VITE_APPWRITE_*` variables in Project Settings.
+3. Deploy.
