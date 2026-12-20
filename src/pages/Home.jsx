@@ -14,7 +14,6 @@ function Home() {
   const authStatus = useSelector((state) => state.auth.status);
   const location = useLocation();
 
-  // GSAP animation element refs
   const heroSectionRef = useRef(null);
   const heroBadgeRef = useRef(null);
   const heroTitleRef = useRef(null);
@@ -169,12 +168,10 @@ function Home() {
     });
   };
 
-  // When logged in, render the Workspace Dashboard layout
   if (authStatus) {
     return <DashboardWorkspace />;
   }
 
-  // Curated editorial sample publications shown when backend is cold
   const fallbackShowcaseArticles = [
     {
       $id: 'arch-reactive-spa',
@@ -184,7 +181,7 @@ function Home() {
       date: 'Published today',
       author: 'Marcus Vance',
       summary:
-        'Great software feels weightless. How sub-50ms transitions and smart local caching keep writers in a state of pure creative flow.',
+        'Great software feels weightless. How client-side routing and local caching keep writers in flow.',
     },
     {
       $id: 'cloud-datastores',
@@ -265,11 +262,10 @@ function Home() {
                 <span className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
                 <span className="w-3 h-3 rounded-full bg-[#27c93f]" />
                 <span className="ml-3 text-xs font-medium text-[#86868b] dark:text-[#a1a1a6] hidden sm:inline">
-                  megablog // draft-preview.md
+                  cms // draft-preview.md
                 </span>
               </div>
 
-              {/* Segmented Control Switcher */}
               <div className="flex items-center gap-1 bg-black/[0.05] dark:bg-white/[0.08] p-1 rounded-full text-xs font-medium">
                 <button
                   type="button"
@@ -307,7 +303,6 @@ function Home() {
               </div>
             </div>
 
-            {/* Showcase Dynamic Body with GSAP tab ref */}
             <div ref={tabContentRef} className="p-6 sm:p-8">
               {activeShowcaseTab === 'editor' && (
                 <div className="space-y-6">
@@ -392,7 +387,7 @@ function Home() {
                     {[
                       { channel: 'Rich Text Editor', target: 'WYSIWYG & Markdown', latency: 'Fast', status: 'Active' },
                       { channel: 'Asset Storage', target: 'Cloud Image Uploads', latency: 'Optimized', status: 'Connected' },
-                      { channel: 'Single-Page Routing', target: 'Instant Navigation', latency: '< 50ms', status: 'Ready' },
+                      { channel: 'Single-Page Routing', target: 'Instant Navigation', latency: 'Client-Side', status: 'Ready' },
                       { channel: 'Security Standards', target: 'CSP & Encrypted Auth', latency: 'Enforced', status: 'Protected' },
                     ].map((pipe) => (
                       <div
@@ -435,10 +430,10 @@ function Home() {
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
                     <div className="p-4 rounded-[16px] bg-[#f5f5f7] dark:bg-[#111113] border border-black/[0.06] dark:border-white/[0.08]">
                       <div className="text-2xl sm:text-3xl font-semibold text-[#1d1d1f] dark:text-white">
-                        &lt; 50ms
+                        SPA
                       </div>
                       <div className="text-xs text-[#86868b] dark:text-[#a1a1a6] mt-1 font-medium">
-                        Route Transitions
+                        Zero-Reload Routing
                       </div>
                     </div>
                     <div className="p-4 rounded-[16px] bg-[#f5f5f7] dark:bg-[#111113] border border-black/[0.06] dark:border-white/[0.08]">
@@ -503,7 +498,7 @@ function Home() {
               </div>
               <div className="mt-8 pt-5 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between text-sm">
                 <span className="text-[#86868b] dark:text-[#a1a1a6] font-medium">Single-page engine</span>
-                <span className="text-[#0071e3] dark:text-[#2997ff] font-medium">Sub-50ms speed &rarr;</span>
+                <span className="text-[#0071e3] dark:text-[#2997ff] font-medium">No page reloads &rarr;</span>
               </div>
             </div>
 
@@ -576,7 +571,6 @@ function Home() {
         </Container>
       </section>
 
-      {/* Featured Publications Grid */}
       <section className="home-scroll-section py-20 bg-white dark:bg-black transition-colors">
         <Container className="max-w-6xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
@@ -639,7 +633,6 @@ function Home() {
         </Container>
       </section>
 
-      {/* Final Action Banner */}
       <section className="home-scroll-section py-20 bg-[#f5f5f7] dark:bg-[#0c0c0e] border-t border-black/[0.08] dark:border-white/[0.12] text-center px-4">
         <div className="max-w-3xl mx-auto flex flex-col items-center">
           <h2 className="text-3xl sm:text-4xl font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.025em] mb-4">

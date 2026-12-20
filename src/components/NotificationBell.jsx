@@ -4,7 +4,7 @@ import { useBackendStatus } from '../context/BackendStatusContext';
 
 function NotificationBell({ className = '' }) {
   const [open, setOpen] = useState(false);
-  const [readIds, setReadIds] = useState(['evt-node', 'evt-session']); // 1 unread by default (Workspace Initialized)
+  const [readIds, setReadIds] = useState(['evt-node', 'evt-session']);
   const popoverRef = useRef(null);
 
   const { isPaused, restoreUrl } = useBackendStatus();
@@ -12,7 +12,6 @@ function NotificationBell({ className = '' }) {
   const baseNotifications = useMemo(() => {
     const list = [];
 
-    // If backend is paused, inject high-priority notice at the top
     if (isPaused) {
       list.push({
         id: 'evt-paused',
@@ -57,7 +56,6 @@ function NotificationBell({ className = '' }) {
 
   const unreadCount = baseNotifications.filter((n) => !readIds.includes(n.id)).length;
 
-  // Handle escape key and click outside
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (popoverRef.current && !popoverRef.current.contains(e.target)) {
@@ -90,7 +88,6 @@ function NotificationBell({ className = '' }) {
 
   return (
     <div className={`relative ${className}`} ref={popoverRef}>
-      {/* Bell Trigger Button - macOS Frosted Circle Chip */}
       <button
         onClick={() => setOpen(!open)}
         type="button"
@@ -123,7 +120,6 @@ function NotificationBell({ className = '' }) {
           aria-label="System Notifications List"
           className="absolute right-0 mt-3 w-80 sm:w-[380px] bg-white/95 dark:bg-[#161618]/95 backdrop-blur-2xl rounded-[20px] border border-black/[0.08] dark:border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.12)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.9)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
         >
-          {/* Header */}
           <div className="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-bold tracking-[0.08em] uppercase text-[#86868b] dark:text-[#a1a1a6]">
@@ -194,7 +190,6 @@ function NotificationBell({ className = '' }) {
                     {n.message}
                   </p>
 
-                  {/* Action link if available */}
                   {n.actionUrl && (
                     <a
                       href={n.actionUrl}
@@ -224,7 +219,6 @@ function NotificationBell({ className = '' }) {
             })}
           </div>
 
-          {/* Footer */}
           <div className="px-5 py-3 border-t border-black/[0.06] dark:border-white/[0.08] bg-[#f5f5f7]/80 dark:bg-[#111113]/80 flex items-center justify-between">
             <span className="text-[12px] font-medium text-[#86868b] dark:text-[#a1a1a6]">
               {baseNotifications.length} recent events

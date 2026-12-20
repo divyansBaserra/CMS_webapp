@@ -1,9 +1,6 @@
 import conf from '../conf/conf.js';
 import { Client, Account, ID } from 'appwrite';
 
-/**
- * Standardized Authentication & Session Event Identifiers
- */
 export const AUTH_EVENTS = {
     SESSION_EXPIRED: 'auth:session-expired',
     SESSION_REVOKED: 'auth:session-revoked',
@@ -22,9 +19,6 @@ export class AuthService {
         this.account = new Account(this.client);
     }
 
-    /**
-     * Determines whether an error is caused by session expiration / unauthorized status.
-     */
     isUnauthorizedError(error) {
         if (!error) return false;
         const code = error?.code || error?.status;
@@ -43,9 +37,6 @@ export class AuthService {
         );
     }
 
-    /**
-     * Dispatches a global session expired notification across the application.
-     */
     triggerSessionExpired(reason = 'Your session has expired or is no longer valid.') {
         if (typeof window !== 'undefined') {
             window.dispatchEvent(
@@ -120,10 +111,6 @@ export class AuthService {
         });
     }
 
-    /**
-     * Actively validates whether the current user session is still alive on Appwrite Cloud.
-     * Used on tab visibility / focus change or before sensitive mutations.
-     */
     async validateActiveSession() {
         return this._fetchAccount(() => {
             this.triggerSessionExpired('Your session has expired due to inactivity.');

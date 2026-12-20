@@ -87,7 +87,6 @@ const router = createBrowserRouter([
         path: '/post/:slug',
         element: <Post />,
       },
-      // Convenience aliases & shorthand redirects
       {
         path: '/lo',
         element: <Navigate to="/login" replace />,

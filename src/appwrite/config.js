@@ -80,7 +80,6 @@ export class Service {
             if (authService.isUnauthorizedError(err)) {
                 authService.triggerSessionExpired('Your session has expired. Please sign in again to publish.');
             }
-            // Local resilient fallback
             const newDoc = {
                 $id: slug,
                 title,
@@ -223,7 +222,7 @@ export class Service {
             return fileId;
         }
         try {
-            const preview = this.bucket.getFilePreview({
+            const preview = this.bucket.getFileView({
                 bucketId: conf.appwriteBucketId,
                 fileId,
             });

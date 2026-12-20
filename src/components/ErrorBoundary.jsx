@@ -1,11 +1,6 @@
 import React from 'react';
 import ErrorPage from './ErrorPage';
 
-/**
- * Enterprise React Error Boundary.
- * Catches uncaught runtime JavaScript errors in the component tree
- * and prevents the entire application from crashing to a blank screen.
- */
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);

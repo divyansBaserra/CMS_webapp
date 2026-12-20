@@ -17,13 +17,9 @@ export function useGsapPageAnimation({
   useEffect(() => {
     if (!containerRef?.current) return;
 
-    // Reset scroll to top cleanly on route activation
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
     const ctx = gsap.context(() => {
-      // ----------------------------------------------------------------------
-      // 1. Hero Entrance Orchestration (Plays on every page navigation)
-      // ----------------------------------------------------------------------
       const heroElements = containerRef.current.querySelectorAll(heroSelector);
       if (heroElements.length > 0) {
         timelineRef.current = gsap.timeline({ defaults: { ease: 'power3.out' } });
@@ -42,9 +38,6 @@ export function useGsapPageAnimation({
         );
       }
 
-      // ----------------------------------------------------------------------
-      // 2. Bidirectional Scroll Animations (Top-to-Down AND Down-to-Top)
-      // ----------------------------------------------------------------------
       const scrollTargets = containerRef.current.querySelectorAll(
         `${cardsSelector}, ${sectionsSelector}`
       );
@@ -54,7 +47,6 @@ export function useGsapPageAnimation({
           trigger: el,
           start: 'top 88%',
           end: 'bottom 15%',
-          // On scrolling DOWN into viewport
           onEnter: () => {
             gsap.fromTo(
               el,
@@ -69,7 +61,6 @@ export function useGsapPageAnimation({
               }
             );
           },
-          // On scrolling past DOWN (leaving viewport top)
           onLeave: () => {
             gsap.to(el, {
               opacity: 0.45,
@@ -79,7 +70,6 @@ export function useGsapPageAnimation({
               overwrite: 'auto',
             });
           },
-          // On scrolling BACK UP into viewport (Down-to-Top direction)
           onEnterBack: () => {
             gsap.fromTo(
               el,
@@ -94,7 +84,6 @@ export function useGsapPageAnimation({
               }
             );
           },
-          // On scrolling past UP (leaving viewport bottom)
           onLeaveBack: () => {
             gsap.to(el, {
               opacity: 0.45,
@@ -108,18 +97,16 @@ export function useGsapPageAnimation({
       });
     }, containerRef);
 
-    // Refresh ScrollTrigger positions after DOM paint
     const timer = setTimeout(() => {
       ScrollTrigger.refresh();
     }, 120);
 
     return () => {
       clearTimeout(timer);
-      ctx.revert(); // Automatically kills tweens, ScrollTriggers, and restores elements
+      ctx.revert();
     };
   }, [location.pathname, location.key, containerRef, heroSelector, cardsSelector, sectionsSelector]);
 
-  // Card tilt interaction
   const handleCardMouseMove = (e) => {
     const card = e.currentTarget;
     const rect = card.getBoundingClientRect();

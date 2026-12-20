@@ -3,11 +3,9 @@ import React, { useEffect, useState } from 'react';
 function ThemeToggle({ className = '' }) {
   const [theme, setTheme] = useState(() => {
     if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('theme');
-      if (stored) return stored;
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      return localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
     }
-    return 'light';
+    return 'dark';
   });
 
   useEffect(() => {
@@ -34,7 +32,6 @@ function ThemeToggle({ className = '' }) {
       title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
     >
       {theme === 'dark' ? (
-        // Calm Sun icon for dark mode
         <svg className="w-5 h-5 fill-none stroke-current stroke-[2] text-zinc-300 hover:text-amber-300 transition-colors" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="4" />
           <path d="M12 2v2" />
@@ -47,7 +44,6 @@ function ThemeToggle({ className = '' }) {
           <path d="M19.07 4.93l-1.41 1.41" />
         </svg>
       ) : (
-        // Calm Moon icon for light mode
         <svg className="w-5 h-5 fill-none stroke-current stroke-[2] text-slate-600 hover:text-slate-900 transition-colors" viewBox="0 0 24 24">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
         </svg>

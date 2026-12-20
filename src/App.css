@@ -1,4 +1,3 @@
-/* Clean application base styles - no forced #root constraints */
 #root {
   min-height: 100vh;
   display: flex;

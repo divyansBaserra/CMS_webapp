@@ -129,7 +129,6 @@ function Features() {
           ))}
         </div>
 
-        {/* Bottom Action Card */}
         <div className="gsap-section p-8 sm:p-10 rounded-[22px] bg-[#f5f5f7] dark:bg-[#161618] border border-black/[0.08] dark:border-white/[0.12] flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
           <div>
             <h3 className="text-2xl sm:text-3xl font-semibold text-[#1d1d1f] dark:text-white mb-1.5 tracking-[-0.02em]">

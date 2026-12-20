@@ -51,7 +51,15 @@ function Support() {
     },
   ];
 
+  const lastSubmittedRef = useRef(0);
+
   const onSubmit = () => {
+    const now = Date.now();
+    if (now - lastSubmittedRef.current < 3000) {
+      toast.warning('Please wait a few seconds before sending another inquiry.', 'Cooldown Active');
+      return;
+    }
+    lastSubmittedRef.current = now;
     setSubmitted(true);
     toast.success("Thank you for reaching out. We've received your message and will respond shortly.", 'Message Sent');
   };
@@ -150,9 +158,7 @@ function Support() {
           </div>
         </div>
 
-        {/* Contact Form and FAQ split grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* FAQ Accordion Section with Bidirectional Scroll Animation */}
           <div className="gsap-section lg:col-span-7 space-y-4">
             <h2 className="text-2xl font-semibold text-[#1d1d1f] dark:text-white mb-6 tracking-[-0.02em]">
               Frequently Asked Questions
@@ -172,7 +178,6 @@ function Support() {
             ))}
           </div>
 
-          {/* Contact Support Form with Bidirectional Scroll Animation */}
           <div className="gsap-section lg:col-span-5 bg-white dark:bg-[#161618] p-8 rounded-[22px] border border-black/[0.08] dark:border-white/[0.12] shadow-sm">
             <h2 className="text-2xl font-semibold text-[#1d1d1f] dark:text-white mb-2 tracking-[-0.02em]">
               Send Us a Message

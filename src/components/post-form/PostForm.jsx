@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input, RTE, Select, Callout } from "..";
@@ -7,9 +7,11 @@ import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { postSchema } from "../../schemas/formSchemas";
 import { useToast } from "../../context/ToastContext";
+import { formatRequestError } from "../../utils/requestGuard";
 
 export default function PostForm({ post }) {
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [serverError, setServerError] = useState("");
   const [imagePreview, setImagePreview] = useState(null);
   const toast = useToast();
@@ -37,7 +39,7 @@ export default function PostForm({ post }) {
   const userData = useSelector((state) => state.auth.userData);
   const watchedImage = watch("image");
 
-  // Live image preview with memory leak prevention (revoking ObjectURL on unmount / change)
+  // Revoke object URL on change or unmount to avoid memory leaks
   React.useEffect(() => {
     if (watchedImage?.[0]) {
       const file = watchedImage[0];
@@ -52,24 +54,26 @@ export default function PostForm({ post }) {
   }, [watchedImage]);
 
   const submit = async (data) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setSubmitting(true);
     setServerError("");
     try {
       if (post) {
         const file = data.image?.[0] ? await appwriteService.uploadFile(data.image[0]) : null;
-
-        if (file && post.featuredImage) {
-          await appwriteService.deleteFile(post.featuredImage);
-        }
+        const previousImage = post.featuredImage;
 
         const dbPost = await appwriteService.updatePost(post.$id, {
           title: data.title,
           content: data.content,
           status: data.status,
-          featuredImage: file ? file.$id : post.featuredImage,
+          featuredImage: file ? file.$id : previousImage,
         });
 
         if (dbPost) {
+          if (file && previousImage) {
+            await appwriteService.deleteFile(previousImage);
+          }
           toast.success("Publication changes saved successfully.", "Article Updated");
           navigate(`/post/${dbPost.$id}`);
         }
@@ -79,7 +83,6 @@ export default function PostForm({ post }) {
         if (!file && !data.image?.[0]) {
           setServerError("Please select a featured cover image for your publication.");
           toast.error("A featured cover image is required.", "Missing Cover");
-          setSubmitting(false);
           return;
         }
 
@@ -100,10 +103,11 @@ export default function PostForm({ post }) {
       }
     } catch (err) {
       console.error("PostForm submission failed:", err);
-      const msg = err.message || "Failed to save publication. Please verify all fields.";
+      const msg = formatRequestError(err, "Failed to save publication. Please verify all fields.");
       setServerError(msg);
       toast.error(msg, "Publication Error");
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -132,7 +136,6 @@ export default function PostForm({ post }) {
 
   return (
     <form onSubmit={handleSubmit(submit)} noValidate className="flex flex-col lg:flex-row gap-8">
-      {/* Main Content Area (Title, Slug, Rich Editor) */}
       <div className="flex-1 space-y-6 bg-white dark:bg-[#161618] p-6 sm:p-8 rounded-[22px] border border-black/[0.08] dark:border-white/[0.12] shadow-sm">
         {serverError && (
           <Callout
@@ -184,7 +187,6 @@ export default function PostForm({ post }) {
         </div>
       </div>
 
-      {/* Sidebar Settings (Image, Status, Submit CTA) */}
       <div className="w-full lg:w-80 space-y-6">
         <div className="bg-white dark:bg-[#161618] p-6 sm:p-7 rounded-[22px] border border-black/[0.08] dark:border-white/[0.12] shadow-sm space-y-6">
           <h3 className="text-base font-semibold text-[#1d1d1f] dark:text-white border-b border-black/[0.06] dark:border-white/[0.08] pb-3 tracking-[-0.015em]">
