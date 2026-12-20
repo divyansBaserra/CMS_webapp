@@ -8,7 +8,6 @@ function PostCard({ $id, title, featuredImage }) {
   return (
     <Link to={`/post/${$id}`} className="block h-full group">
       <div className="h-full flex flex-col bg-white dark:bg-[#161618] rounded-[18px] border border-black/[0.08] dark:border-white/[0.12] overflow-hidden hover:border-black/[0.2] dark:hover:border-white/[0.25] transition-all duration-200">
-        {/* Card Image Banner with concentric radius */}
         <div className="relative aspect-video w-full bg-[#f5f5f7] dark:bg-[#222225] overflow-hidden">
           {imageUrl ? (
             <img
@@ -32,7 +31,6 @@ function PostCard({ $id, title, featuredImage }) {
           </span>
         </div>
 
-        {/* Content Details */}
         <div className="p-5 flex flex-col flex-1 justify-between">
           <h3 className="text-[17px] font-semibold text-[#1d1d1f] dark:text-white line-clamp-2 group-hover:text-[#0066cc] dark:group-hover:text-[#2997ff] transition-colors leading-[1.3] tracking-[-0.015em]">
             {title}

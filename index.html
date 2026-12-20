@@ -6,14 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
-    <title>MegaBlog — Modern Publishing Platform</title>
+    <title>CMS — Modern Publishing Platform</title>
 
-    <!-- Theme initialization -->
     <script>
       (function() {
         try {
           var saved = localStorage.getItem('theme');
-          var isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var isDark = saved !== 'light';
           if (isDark) {
             document.documentElement.classList.add('dark');
           } else {
@@ -23,7 +22,6 @@
       })();
     </script>
 
-    <!-- Pre-hydration splash styling -->
     <style>
       #app-pre-boot {
         position: fixed;
@@ -89,7 +87,7 @@
           <path fill-rule="evenodd" clip-rule="evenodd" d="M 32.0 18.0 C 40.0 18.0 48.0 22.0 48.0 31.0 C 48.0 39.0 38.0 49.0 32.4 59.5 C 32.2 59.8 31.8 59.8 31.6 59.5 C 26.0 49.0 16.0 39.0 16.0 31.0 C 16.0 22.0 24.0 18.0 32.0 18.0 Z M 32.0 29.4 A 3.6 3.6 0 1 0 32.0 36.6 A 3.6 3.6 0 1 0 32.0 29.4 Z M 30.7 34.5 H 33.3 V 60.0 H 30.7 Z" />
         </svg>
         <div style="margin-top: 14px; font-size: 17px; font-weight: 600; letter-spacing: -0.02em;">
-          MegaBlog
+          CMS
         </div>
         <div style="margin-top: 3px; font-size: 13px; color: #86868b; font-weight: 500;">
           Loading application...

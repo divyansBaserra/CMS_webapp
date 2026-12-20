@@ -35,9 +35,10 @@ CMS is a web publishing application for writing, managing, and reading articles.
 
 - **Article Authoring**: Create, edit, preview, and delete posts with TinyMCE rich text formatting and cover image uploads.
 - **Workspace Dashboard**: Search publications, filter by category or status, toggle between grid and table views, and inspect sync status.
-- **Offline & Paused Backend Fallback**: Checks Appwrite `/health` on startup and falls back to browser `localStorage` and Guest mode if the backend is unavailable.
+- **Offline & Paused Backend Fallback**: Checks Appwrite `/health` on startup with a 5-second timeout and falls back to browser `localStorage` and Guest mode if the backend is unavailable.
 - **Input Validation & HTML Safety**: Validates all forms and environment config with Zod and React Hook Form, and cleans rendered HTML with DOMPurify.
-- **Session Sync & Error Recovery**: Keeps login state in Redux, re-checks active sessions on tab focus, and uses React error boundaries with a fallback view instead of crashing to a blank screen.
+- **Race-Safe Requests**: Cancels stale fetches on quick route changes, locks duplicate form or delete submits, handles HTTP `429` responses, and re-checks active sessions on tab focus.
+- **Error Recovery**: Uses React error boundaries and a fallback screen instead of crashing to a blank page.
 
 ---
 
@@ -64,7 +65,7 @@ Browser UI (React 19 + React Router v7)
 | Rich Text & Sanitization | TinyMCE, DOMPurify, html-react-parser |
 | Backend & Storage | Appwrite Cloud (Auth, Databases, Storage) |
 | Validation | React Hook Form, Zod |
-| Tooling | Vite, ESLint |
+| Testing & Tooling | Vitest, Vite, ESLint |
 
 ---
 
@@ -79,7 +80,8 @@ src/
 ├── hooks/          # GSAP page animations and document title hooks
 ├── pages/          # Route views (Home, Post, EditPost, Support, About, Features)
 ├── schemas/        # Zod schemas for login, signup, posts, and support
-└── store/          # Redux store and auth slice
+├── store/          # Redux store and auth slice
+└── utils/          # Rate-limit (429) and request error formatting helpers
 ```
 
 ---
@@ -95,8 +97,8 @@ src/
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/divyansBaserra/mega_blog.git
-cd mega_blog
+git clone https://github.com/divyansBaserra/CMS_webapp.git
+cd CMS_webapp
 npm install
 ```
 
@@ -120,10 +122,11 @@ npm run dev
 
 Open `http://localhost:5173`.
 
-### 4. Lint and build
+### 4. Verify lint, tests, and build
 
 ```bash
 npm run lint
+npm test
 npm run build
 ```
 

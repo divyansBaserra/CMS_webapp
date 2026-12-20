@@ -2,12 +2,12 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 export default function Callout({
-  variant = 'error', // 'error' | 'warning' | 'success' | 'info'
+  variant = 'error',
   title,
   message,
   children,
-  action, // { label, onClick, href, to, external }
-  secondaryAction, // { label, onClick, href, to }
+  action,
+  secondaryAction,
   onDismiss,
   className = '',
 }) {
@@ -68,12 +68,10 @@ export default function Callout({
       role="alert"
       className={`relative w-full p-4 sm:p-5 rounded-[18px] border text-left transition-all duration-200 flex items-start gap-3.5 shadow-none ${config.container} ${className}`}
     >
-      {/* SF Circular Glyph Chip */}
       <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${config.iconContainer}`}>
         {config.icon}
       </div>
 
-      {/* Main Body */}
       <div className="flex-1 min-w-0 pr-1">
         {title && (
           <h4 className="text-[14px] sm:text-[14.5px] font-semibold text-[#1d1d1f] dark:text-[#f5f5f7] tracking-[-0.015em] leading-snug">
@@ -88,7 +86,6 @@ export default function Callout({
           </div>
         )}
 
-        {/* Tactile Action Pills */}
         {(action || secondaryAction) && (
           <div className="mt-3.5 flex flex-wrap items-center gap-2">
             {action && (
@@ -148,7 +145,6 @@ export default function Callout({
         )}
       </div>
 
-      {/* Dismiss Button */}
       {onDismiss && (
         <button
           type="button"

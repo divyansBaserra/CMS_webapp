@@ -25,7 +25,7 @@ function LogoutBtn({ className = '' }) {
     <button
       type="button"
       onClick={logoutHandler}
-      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-normal text-[#1d1d1f]/80 dark:text-[#f5f5f7]/80 hover:text-red-600 dark:hover:text-red-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] border border-black/[0.08] dark:border-white/[0.12] transition-all cursor-pointer active:scale-[0.97] ${className}`}
+      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-normal whitespace-nowrap shrink-0 text-[#1d1d1f]/80 dark:text-[#f5f5f7]/80 hover:text-red-600 dark:hover:text-red-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.08] border border-black/[0.08] dark:border-white/[0.12] transition-all cursor-pointer active:scale-[0.97] ${className}`}
     >
       <svg
         className="w-3.5 h-3.5 stroke-current stroke-[2] fill-none"

@@ -38,7 +38,7 @@ export default function LoadingScreen({
       </div>
 
       <h2 className="text-lg sm:text-xl font-semibold tracking-[-0.02em] text-[#1d1d1f] dark:text-[#ffffff] mb-1.5">
-        MegaBlog
+        CMS
       </h2>
 
       <p className="text-[13px] sm:text-[13.5px] font-medium text-[#86868b] dark:text-[#a1a1a6] tracking-[-0.01em] min-h-[20px] transition-all duration-300">

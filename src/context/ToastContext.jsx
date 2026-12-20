@@ -15,7 +15,7 @@ export function ToastProvider({ children }) {
       const id = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       const newToast = { id, type, title, message, duration };
 
-      setToasts((prev) => [...prev.slice(-2), newToast]); // Keep at most 3 visible
+      setToasts((prev) => [...prev.slice(-2), newToast]);
 
       if (duration > 0) {
         setTimeout(() => {
@@ -57,7 +57,6 @@ export function ToastProvider({ children }) {
               className="pointer-events-auto w-full sm:w-auto min-w-[300px] max-w-md px-4 py-3 rounded-full bg-white/95 dark:bg-[#161618]/95 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.12] shadow-[0_12px_40px_rgba(0,0,0,0.12)] dark:shadow-[0_16px_50px_rgba(0,0,0,0.85)] flex items-center justify-between gap-3 text-left transition-all duration-300 animate-in fade-in slide-in-from-top-4"
             >
               <div className="flex items-center gap-3 min-w-0">
-                {/* Refined SF Circular Glyphs */}
                 <div
                   className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
                     isSuccess
@@ -95,7 +94,6 @@ export function ToastProvider({ children }) {
                   )}
                 </div>
 
-                {/* Text Content */}
                 <div className="min-w-0 pr-1">
                   <span className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white tracking-[-0.015em] block leading-tight">
                     {t.title}
@@ -108,7 +106,6 @@ export function ToastProvider({ children }) {
                 </div>
               </div>
 
-              {/* Close Button */}
               <button
                 type="button"
                 onClick={() => removeToast(t.id)}

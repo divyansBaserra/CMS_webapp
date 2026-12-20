@@ -12,18 +12,33 @@ function EditPost() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    let active = true;
+
     if (slug) {
-      appwriteService.getPost(slug).then((fetchedPost) => {
-        if (fetchedPost) {
-          setPost(fetchedPost);
-        } else {
-          navigate('/');
-        }
-        setLoading(false);
-      });
+      setLoading(true);
+      appwriteService
+        .getPost(slug)
+        .then((fetchedPost) => {
+          if (!active) return;
+          if (fetchedPost) {
+            setPost(fetchedPost);
+          } else {
+            navigate('/');
+          }
+        })
+        .catch(() => {
+          if (active) navigate('/');
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
     } else {
       navigate('/');
     }
+
+    return () => {
+      active = false;
+    };
   }, [slug, navigate]);
 
   if (loading) {

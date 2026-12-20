@@ -17,7 +17,7 @@ export const DEMO_USER = {
 };
 
 export function BackendStatusProvider({ children }) {
-  const [status, setStatus] = useState('checking'); // 'checking' | 'paused' | 'operational' | 'offline'
+  const [status, setStatus] = useState('checking');
   const [errorMessage, setErrorMessage] = useState('');
   const [isDemoMode, setIsDemoMode] = useState(() => {
     return (

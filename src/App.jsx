@@ -5,7 +5,7 @@ import './App.css';
 import authService, { AUTH_EVENTS } from './appwrite/auth';
 import { login, logout } from './store/authSlice';
 import { Footer, Header, LoadingScreen } from './components';
-import { BackendStatusProvider } from './context/BackendStatusContext';
+import { BackendStatusProvider, DEMO_USER } from './context/BackendStatusContext';
 import { ToastProvider, useToast } from './context/ToastContext';
 import Logo from './components/Logo';
 
@@ -17,45 +17,34 @@ function AppContent() {
   const toast = useToast();
   const authStatus = useSelector((state) => state.auth.status);
 
-  // Scroll to absolute top on any route transition
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [location.pathname]);
 
-  // 1. Initial Session Hydration & Theme Initialization
   useEffect(() => {
-    // Check initial dark mode from localStorage or system preference
     const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    if (savedTheme !== 'light') {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
 
-    // Check if user was in demo mode
     const isDemoMode =
       localStorage.getItem('demo_mode') === 'true' ||
       localStorage.getItem('lumina_demo_mode') === 'true';
 
     if (isDemoMode) {
-      dispatch(
-        login({
-          userData: {
-            $id: 'demo-architect',
-            name: 'Demo Lead Architect',
-            email: 'architect@editorial.io',
-            role: 'admin',
-            isDemo: true,
-          },
-        })
-      );
+      dispatch(login({ userData: DEMO_USER }));
       setLoading(false);
       return;
     }
 
+    let active = true;
+
     authService
       .getCurrentUser()
       .then((userData) => {
+        if (!active) return;
         if (userData) {
           dispatch(login({ userData }));
         } else {
@@ -63,13 +52,19 @@ function AppContent() {
         }
       })
       .catch((error) => {
+        if (!active) return;
         console.warn('Auth initialization check:', error);
         dispatch(logout());
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [dispatch]);
 
-  // 2. Global Session Expiry & Auto-Logout Listener
   useEffect(() => {
     const handleSessionExpired = (event) => {
       const reason =
@@ -89,12 +84,11 @@ function AppContent() {
     };
   }, [dispatch, toast, navigate]);
 
-  // 3. Window Visibility & Focus Revalidation (Detects sleep/wake & cross-device session termination)
+  // Throttle focus checks so rapid tab switches do not spam the session endpoint
   useEffect(() => {
     let lastChecked = Date.now();
 
     const handleRevalidation = () => {
-      // Only revalidate if user is authenticated and at least 45 seconds have elapsed
       if (
         authStatus &&
         document.visibilityState === 'visible' &&

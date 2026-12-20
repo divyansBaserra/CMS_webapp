@@ -2,11 +2,11 @@ import React from 'react';
 
 function Logo({
   className = '',
-  size = 'md', // 'sm' (header) | 'md' (cards) | 'lg' (hero/about)
+  size = 'md',
   showBadge = false,
   iconOnly = false,
   title = 'CMS',
-  variant = 'adaptive', // 'adaptive' (monochrome black/white) | 'blue' (Action Blue #0071e3)
+  variant = 'adaptive',
 }) {
   const sizeMap = {
     sm: {
@@ -39,7 +39,7 @@ function Logo({
   return (
     <div
       className={`inline-flex items-center select-none group transition-opacity hover:opacity-90 ${current.gap} ${className}`}
-      aria-label="MegaBlog"
+      aria-label="CMS"
     >
       <div
         className="relative shrink-0 flex items-center justify-center transition-transform duration-200 group-hover:scale-105"
@@ -64,7 +64,6 @@ function Logo({
         </svg>
       </div>
 
-      {/* Brand Text: CMS next to the logo */}
       {!iconOnly && (
         showBadge ? (
           <span

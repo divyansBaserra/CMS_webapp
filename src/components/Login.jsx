@@ -70,7 +70,6 @@ function Login() {
   return (
     <div className="flex items-start justify-center w-full pt-24 pb-20 sm:pt-28 sm:pb-24 px-4 flex-1">
       <div className="w-full max-w-md bg-white dark:bg-[#161618] rounded-[22px] p-8 sm:p-10 border border-black/[0.08] dark:border-white/[0.12] shadow-none text-center transition-colors">
-        {/* Brand Logo Header */}
         <div className="mb-5 flex justify-center">
           <Logo size="md" />
         </div>

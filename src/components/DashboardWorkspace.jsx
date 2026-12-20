@@ -10,16 +10,15 @@ function DashboardWorkspace() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [activeView, setActiveView] = useState('projects'); // 'projects' | 'inbox'
+  const [activeView, setActiveView] = useState('projects');
   const [activeChannel, setActiveChannel] = useState('all');
-  const [layoutMode, setLayoutMode] = useState('grid'); // 'grid' | 'table'
+  const [layoutMode, setLayoutMode] = useState('grid');
   const [copiedId, setCopiedId] = useState(null);
 
   const userData = useSelector((state) => state.auth.userData);
   const { isPaused, restoreUrl } = useBackendStatus();
   const toast = useToast();
 
-  // Activity & Notification Inbox Feed
   const [inboxItems, setInboxItems] = useState([]);
 
   useEffect(() => {
@@ -46,7 +45,7 @@ function DashboardWorkspace() {
           id: 'evt-spa',
           category: 'Routing',
           title: 'Reactive Single-Page Navigation',
-          desc: 'Zero-reload client transitions active with sub-50ms render latency.',
+          desc: 'Client-side transitions active without full-page reloads.',
           time: 'Active',
           read: true,
         },
@@ -73,7 +72,7 @@ function DashboardWorkspace() {
           id: 'evt-3',
           category: 'Routing',
           title: 'Reactive Single-Page Navigation',
-          desc: 'Zero-reload client transitions active with sub-50ms render latency.',
+          desc: 'Client-side transitions active without full-page reloads.',
           time: 'Active',
           read: true,
         },
@@ -131,7 +130,6 @@ function DashboardWorkspace() {
     { id: 'releases', label: 'Releases' },
   ];
 
-  // Filtered publications
   const filteredPosts = posts.filter((post) => {
     const matchesSearch =
       post.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -159,11 +157,9 @@ function DashboardWorkspace() {
   return (
     <div className="w-full flex-1 pt-12 pb-20 sm:pt-16 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Sidebar Navigation (macOS Finder / iPadOS Inspector Style) */}
         <aside className="lg:col-span-3 space-y-6">
           <div className="bg-white dark:bg-[#161618] rounded-[20px] border border-black/[0.08] dark:border-white/[0.12] p-4.5 shadow-none">
             <div className="space-y-1">
-              {/* Projects (All Posts) */}
               <button
                 type="button"
                 onClick={() => setActiveView('projects')}
@@ -193,7 +189,6 @@ function DashboardWorkspace() {
                 </span>
               </button>
 
-              {/* Create New Post Link */}
               <Link
                 to="/add-post"
                 className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[14px] font-normal text-[#6e6e73] dark:text-[#a1a1a6] hover:text-[#1d1d1f] dark:hover:text-white hover:bg-black/[0.03] dark:hover:bg-white/[0.05] transition-all"
@@ -209,7 +204,6 @@ function DashboardWorkspace() {
                 <span className="text-[12px] font-medium text-[#86868b] dark:text-[#a1a1a6]">Draft</span>
               </Link>
 
-              {/* Inbox / Activity Stream */}
               <button
                 type="button"
                 onClick={() => setActiveView('inbox')}
@@ -276,7 +270,6 @@ function DashboardWorkspace() {
               </div>
             </div>
 
-            {/* User & Infrastructure Status Widget */}
             <div className="mt-6 pt-4 border-t border-black/[0.06] dark:border-white/[0.08] px-3.5 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-[#222225] border border-black/[0.08] dark:border-white/[0.12] flex items-center justify-center text-sm font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">
@@ -297,9 +290,7 @@ function DashboardWorkspace() {
           </div>
         </aside>
 
-        {/* Right Main Content Area */}
         <main className="lg:col-span-9 space-y-6">
-          {/* Main Top Header Bar */}
           <div className="bg-white dark:bg-[#161618] rounded-[20px] border border-black/[0.08] dark:border-white/[0.12] p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 transition-colors">
             <div>
               <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
@@ -321,7 +312,6 @@ function DashboardWorkspace() {
               </p>
             </div>
 
-            {/* Controls (Search, Filter, View Mode, New Post CTA) */}
             <div className="flex flex-wrap items-center gap-3">
               {activeView === 'projects' ? (
                 <>
@@ -342,7 +332,6 @@ function DashboardWorkspace() {
                     </svg>
                   </div>
 
-                  {/* Status Dropdown */}
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
@@ -354,7 +343,6 @@ function DashboardWorkspace() {
                     {userData?.$id && <option value="my">My Articles</option>}
                   </select>
 
-                  {/* View Mode Switcher (Grid vs Table) */}
                   <div className="flex items-center gap-1 bg-[#f5f5f7] dark:bg-[#222225] p-1 rounded-full">
                     <button
                       type="button"
@@ -394,7 +382,6 @@ function DashboardWorkspace() {
                     </button>
                   </div>
 
-                  {/* + New Post Action CTA */}
                   <Link
                     to="/add-post"
                     className="px-5 py-2 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-[14px] font-medium active:scale-[0.97] transition-all whitespace-nowrap inline-block shadow-[0_2px_8px_rgba(0,102,204,0.25)]"
@@ -414,7 +401,6 @@ function DashboardWorkspace() {
             </div>
           </div>
 
-          {/* Body Content */}
           {activeView === 'projects' ? (
             <div>
               {loading ? (
@@ -448,7 +434,6 @@ function DashboardWorkspace() {
                           className="bg-white dark:bg-[#161618] rounded-[18px] border border-black/[0.08] dark:border-white/[0.12] p-5 hover:border-black/[0.2] dark:hover:border-white/[0.25] transition-all duration-150 flex flex-col justify-between group"
                         >
                           <div>
-                            {/* Top Card Row */}
                             <div className="flex items-center justify-between gap-2 mb-3.5">
                               <span className="px-3 py-0.5 rounded-full text-[12px] font-medium bg-[#f5f5f7] dark:bg-[#222225] text-[#1d1d1f] dark:text-[#f5f5f7]">
                                 {post.status === 'inactive' ? 'Draft' : 'Published'}
@@ -473,14 +458,12 @@ function DashboardWorkspace() {
                               </div>
                             </div>
 
-                            {/* Post Title */}
                             <Link to={`/post/${post.$id}`} className="block group">
                               <h3 className="text-[17px] font-semibold text-[#1d1d1f] dark:text-white line-clamp-2 leading-[1.3] tracking-[-0.015em] group-hover:text-[#0066cc] dark:group-hover:text-[#2997ff] transition-colors">
                                 {post.title}
                               </h3>
                             </Link>
 
-                            {/* Optional Image Thumbnail Preview */}
                             {imageUrl && (
                               <Link to={`/post/${post.$id}`} className="block mt-4">
                                 <div className="w-full h-32 rounded-xl overflow-hidden bg-[#f5f5f7] dark:bg-[#222225]">
@@ -495,7 +478,6 @@ function DashboardWorkspace() {
                             )}
                           </div>
 
-                          {/* Card Bottom Meta */}
                           <div className="mt-5 pt-3.5 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between text-sm">
                             <span className="text-[13px] font-medium text-[#86868b] dark:text-[#a1a1a6]">
                               Article
@@ -514,7 +496,6 @@ function DashboardWorkspace() {
                       );
                     })}
 
-                    {/* + Add Publication Card Slot */}
                     <Link
                       to="/add-post"
                       className="border-2 border-dashed border-black/[0.1] dark:border-white/[0.15] hover:border-black/[0.25] dark:hover:border-white/[0.3] rounded-[18px] p-7 flex flex-col items-center justify-center text-center cursor-pointer min-h-[200px] bg-[#f5f5f7]/60 dark:bg-white/[0.02] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.05] transition-all group"
@@ -534,7 +515,6 @@ function DashboardWorkspace() {
                     </Link>
                   </div>
                 ) : (
-                  /* Table View (macOS Finder Style List) */
                   <div className="bg-white dark:bg-[#161618] rounded-[20px] border border-black/[0.08] dark:border-white/[0.12] overflow-hidden">
                     <table className="w-full text-left border-collapse">
                       <thead>
@@ -582,7 +562,6 @@ function DashboardWorkspace() {
                   </div>
                 )
               ) : (
-                /* Empty state with helpful prompt */
                 <div className="bg-white dark:bg-[#161618] rounded-[22px] border border-black/[0.08] dark:border-white/[0.12] p-12 text-center">
                   <div className="w-14 h-14 rounded-full bg-[#f5f5f7] dark:bg-[#222225] flex items-center justify-center mx-auto mb-4 text-[#0066cc] dark:text-[#2997ff]">
                     <svg className="w-7 h-7 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
